@@ -1,6 +1,6 @@
 # Mahmoud Ahmed
 
-**Full Stack & AI Engineer · R&D Team Lead**
+**Full Stack & AI Engineer **
 
 I build web applications and AI systems in Python and TypeScript, from customer requirements through deployment. I lead a five-person engineering team at Mirando Solutions and am open to international remote roles.
 
