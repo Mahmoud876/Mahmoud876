@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Routing Desk · Ticket review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f6;color:#142742;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:4vw}
+header,article>div{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #ced7db;padding-bottom:18px}
+h1{font:normal clamp(36px,6vw,60px) Georgia;margin:32px 0 8px;letter-spacing:-1px}
+h2,small,header{font:600 12px/1.5 monospace;letter-spacing:1px;text-transform:uppercase;color:#13685d}
+h2{margin:28px 0 10px}
+#mode,span{background:#d8f1e7;color:#065344;padding:5px 12px;border-radius:18px;font:600 13px system-ui}
+article,aside{background:white;padding:21px;border-radius:14px;border:1px solid #d7dfe3;margin-bottom:12px}
+p{margin:8px 0 18px}
+button{cursor:pointer;border:1px solid #16314d;border-radius:8px;padding:10px 16px;background:#16314d;color:white;font:600 14px system-ui}
+button:hover{background:#12685e;color:white}
+button:disabled{opacity:.6;cursor:progress}
+.secondary{background:white;color:#16314d}
+section{display:grid;grid-template-columns:2fr 1fr;gap:28px;align-items:start}
+li{margin:8px 0;overflow-wrap:anywhere}
+ol{font:13px/1.6 monospace;background:#eff6f6;padding:10px 14px 10px 36px;border-radius:8px}
+#status{color:#975019;min-height:24px}
+@media(max-width:740px){section{display:block}main{padding:20px}}
+</style>
+<main>
+<header>RD / Support operations <span id="mode">Connecting</span></header>
+<h1>Routing desk</h1>
+Review the agent’s tool calls before assigning a sample ticket.
+<div id="status" role="status"></div>
+<section>
+<div><h2>Ticket queue</h2><div id="queue"></div></div>
+<div><h2>Decision history</h2><aside id="history"></aside>
+<small>Sandbox</small><p>All tickets are fictional. Restart the server to reset this session.</p></div>
+</section>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+function element(tag, text = '') {
+  const node = document.createElement(tag)
+  node.textContent = text
+  return node
+}
+function action(label, url, payload) {
+  const button = element('button', label)
+  button.onclick = () => request(url, payload)
+  return button
+}
+function render({ mode, tickets, log, pending }) {
+  byId('mode').textContent = mode
+  byId('history').replaceChildren(...(log.length ? log : ['No decisions yet.']).map(item => element('p', item)))
+  const queue = byId('queue')
+  queue.replaceChildren()
+  for (const { id, message, team } of tickets) {
+    const card = element('article')
+    const top = element('div')
+    const plan = pending.find(p => p.id === id)
+    top.append(element('small', id), element('span', team || (plan ? 'Review required' : 'Unassigned')))
+    card.append(top, element('p', message))
+    if (plan) {
+      const steps = element('ol')
+      for (const line of plan.trace) steps.append(element('li', line))
+      const row = element('div')
+      const reject = action('Reject', '/decide', { id, token: plan.token, approve: false })
+      reject.className = 'secondary'
+      row.append(action('Assign to ' + plan.team, '/decide', { id, token: plan.token, approve: true }), reject)
+      card.append(steps, row)
+    } else if (!team) {
+      card.append(action('Suggest team', '/propose', { id }))
+    }
+    queue.append(card)
+  }
+}
+async function request(url, body) {
+  document.querySelectorAll('button').forEach(b => b.disabled = true)
+  byId('status').textContent = url === '/propose' ? 'Checking ticket and routing guide…' : ''
+  try {
+    const res = await fetch(url, body && {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    })
+    const data = await res.json()
+    if (!res.ok) throw Error(data.error || 'Request failed')
+    render(data)
+    byId('status').textContent = ''
+  } catch (error) {
+    byId('status').textContent = error.message + '. Refresh to reload the queue.'
+  } finally {
+    document.querySelectorAll('button').forEach(b => b.disabled = false)
+  }
+}
+request('/state')
+</script>
+</html>
