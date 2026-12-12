@@ -8,8 +8,8 @@ I build web applications and AI systems in Python and TypeScript. I lead an engi
 
 | Project | What you can try |
 | --- | --- |
-| [Transcript Search](https://github.com/Mahmoud876/Mahmoud876/tree/main/transcript-search) · Python, SQLite, Ollama | Ask a question in English or Arabic, then check the answer against a timestamped quote. |
-| [Routing Desk](https://github.com/Mahmoud876/Mahmoud876/tree/main/routing-desk) · TypeScript, Node.js | Inspect an agent’s tool calls, approve or reject a ticket assignment and see the decision history. |
+| [Transcript Search](https://github.com/Mahmoud876/transcript-search) · Python, SQLite, Ollama | Ask a question in English or Arabic, then check the answer against a timestamped quote. |
+| [Routing Desk](https://github.com/Mahmoud876/routing-desk) · TypeScript, Node.js | Inspect an agent’s tool calls, approve or reject a ticket assignment and see the decision history. |
 
 Both demos use fictional data. They run offline with an optional local language model.
 
